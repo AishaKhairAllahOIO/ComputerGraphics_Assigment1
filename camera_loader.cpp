@@ -1,36 +1,65 @@
 #include "camera_loader.h"
-
 #include <rapidjson/document.h>
 #include <rapidjson/filereadstream.h>
 #include <cstdio>
 
-CameraLoader::CameraLoader(const std::string& path)
+using namespace glm;
+using namespace std;
+using namespace rapidjson;
+
+CameraLoader::CameraLoader(const string& path)
 {
     parse(path);
 }
 
-void CameraLoader::parse(const std::string& path)
+void CameraLoader::parse(const string& path)
 {
-
-    FILE* fp = fopen(path.c_str(), "rb");
-    if (!fp) {
-        printf("Error: Cannot open camera.json\n");
+    FILE* file=fopen(path.c_str(),"rb");
+    if(!file)
+    {
+        printf("Error: Cannot open camera file: %s\n",path.c_str());
         return;
     }
 
     char buffer[65536];
-    rapidjson::FileReadStream is(fp, buffer, sizeof(buffer));
+    FileReadStream is(file,buffer,sizeof(buffer));
+    Document document;
+    document.ParseStream(is);
+    fclose(file);
 
-    rapidjson::Document doc;
-    doc.ParseStream(is);
-    fclose(fp);
+    if(!document.IsObject())
+    {
+        printf("Error: Camera JSON root is not an object\n");
+        return;
+    }
 
-    auto& pos = doc["position"].GetArray();
-    camera.position = glm::vec3(pos[0].GetFloat(), pos[1].GetFloat(), pos[2].GetFloat());
+    if(document.HasMember("position")&&document["position"].IsArray()&&document["position"].Size()==3)
+    {
+        auto& position=document["position"];
+        camera.position =vec3(position[0].GetFloat(),position[1].GetFloat(),position[2].GetFloat());
+    }
+    else
+    {
+        printf("Error: Camera JSON missing valid 'position'.\n");
+    }
 
-    auto& look = doc["lookAt"].GetArray();
-    camera.lookAt = glm::vec3(look[0].GetFloat(), look[1].GetFloat(), look[2].GetFloat());
+    if(document.HasMember("lookAt")&&document["lookAt"].IsArray()&&document["lookAt"].Size()==3)
+    {
+        auto& lookAt=document["lookAt"];
+        camera.lookAt=vec3(lookAt[0].GetFloat(),lookAt[1].GetFloat(),lookAt[2].GetFloat());
+    }
+    else
+    {
+        printf("Error: Camera JSON missing valid 'lookAt'.\n");
+    }
 
-    auto& up = doc["up"].GetArray();
-    camera.up = glm::vec3(up[0].GetFloat(), up[1].GetFloat(), up[2].GetFloat());
+    if(document.HasMember("up")&&document["up"].IsArray()&&document["up"].Size()==3)
+    {
+        auto& up=document["up"];
+        camera.up=vec3(up[0].GetFloat(),up[1].GetFloat(),up[2].GetFloat());
+    }
+    else 
+    {
+        printf("Error: Camera JSON missing valid 'up'.\n");
+    }
 }

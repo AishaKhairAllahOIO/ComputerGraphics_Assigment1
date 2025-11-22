@@ -3,23 +3,25 @@
 #include <vector>
 #include <glm/glm.hpp>
 
+using namespace glm;
+using namespace std;
+
 struct ObjectData
 {
-    std::string type;
-    glm::vec3 position;
-    float scale;
-    glm::vec3 rotate;
-    std::vector<glm::vec3> faceColors;
+    int type;
+    vec3 position;
+    vec3 rotation;     
+    vec3 scale;          
+    vec3 color;
 };
 
 class ObjectLoader
 {
-public:
-    ObjectLoader(const std::string& path);
+    public:
+        ObjectLoader(const string& path);
+        const vector<ObjectData>& getObjects() const { return objects; }
 
-    const std::vector<ObjectData>& getObjects() const { return objects; }
-
-private:
-    std::vector<ObjectData> objects;
-    void parse(const std::string& path);
+    private:
+        vector<ObjectData> objects;
+        void parse(const string& path);
 };

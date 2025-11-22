@@ -1,5 +1,6 @@
-#include "input_manager.h"
+﻿#include "input_manager.h"
 #include "camera.h"
+#include <GLFW/glfw3.h>
 
 extern Camera camera;
 
@@ -14,6 +15,7 @@ void InputManager::MouseCallback(GLFWwindow* window, double xpos, double ypos)
         lastX = (float)xpos;
         lastY = (float)ypos;
         firstMouse = false;
+        return;  // مهم لمنع القفزة
     }
 
     float xoffset = (float)xpos - lastX;
@@ -27,15 +29,20 @@ void InputManager::MouseCallback(GLFWwindow* window, double xpos, double ypos)
 
 void InputManager::ProcessInput(GLFWwindow* window, float deltaTime)
 {
+    float speed = deltaTime;
+
+    if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
+        speed *= 3.0f; 
+
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        camera.ProcessKeyboard(FORWARD, deltaTime);
+        camera.ProcessKeyboard(FORWARD, speed);
 
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        camera.ProcessKeyboard(BACKWARD, deltaTime);
+        camera.ProcessKeyboard(BACKWARD, speed);
 
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        camera.ProcessKeyboard(LEFT, deltaTime);
+        camera.ProcessKeyboard(LEFT, speed);
 
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        camera.ProcessKeyboard(RIGHT, deltaTime);
+        camera.ProcessKeyboard(RIGHT, speed);
 }

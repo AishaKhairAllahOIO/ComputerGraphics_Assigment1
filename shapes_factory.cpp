@@ -2,14 +2,30 @@
 
 Model* ShapesFactory::Create(int type)
 {
-    if (type == 1)
-        return Model::CreateCube();
+    std::vector<glm::vec3> pos;
+    std::vector<glm::vec3> col;
 
-    if (type == 2)
-        return Model::CreatePyramid();
+    std::vector<glm::vec3> defaultColors = {
+        {1,0,0},{0,1,0},{0,0,1},{1,1,0},{1,0,1},{0,1,1}
+    };
 
-    if (type == 3)
-        return Model::CreateHexPrism();
+    switch (type)
+    {
+    case 1:
+        BuildCube(pos, col, defaultColors);
+        break;
 
-    return nullptr;
+    case 2:
+        BuildPyramid(pos, col, defaultColors);
+        break;
+
+    case 3:
+        BuildHexagonPrism(pos, col, defaultColors);
+        break;
+
+    default:
+        return nullptr;
+    }
+
+    return new Model(pos, col);
 }
