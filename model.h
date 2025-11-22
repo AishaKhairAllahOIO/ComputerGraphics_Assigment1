@@ -19,11 +19,11 @@ class Model
     public:
         Model(const vector<vec3>& vertices,const vector<vec3>& colors,const Transform& transform);
         void draw();
+        mat4 getModelMatrix() const;
 
     private:
         GLuint VAO;
         GLuint VBO;
         unsigned int verticesCount;
         Transform transform;
-        mat4 getModelMatrix() const;
 };

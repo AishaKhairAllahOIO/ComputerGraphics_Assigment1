@@ -1,24 +1,30 @@
 #include "camera.h"
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/constants.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include <cmath>
 
-Camera::Camera(glm::vec3 position, glm::vec3 lookAt, glm::vec3 up)
+using namespace glm;
+
+Camera::Camera(vec3 position,vec3 lookAt,vec3 up)
 {
-    Position = position;
-    WorldUp = up;
+    Position=position;
+    WorldUp=up;
 
-    Front = glm::normalize(lookAt - position);
+    Front=normalize(lookAt - position);
 
-    Yaw = glm::degrees(atan2(Front.x, Front.z));
-    Pitch = glm::degrees(asin(Front.y));
+    Yaw =degrees(atan2(Front.x, Front.z));
+    Pitch =degrees(asin(Front.y));
 
-    MovementSpeed = 3.0f;
+    MovementSpeed = 0.5f;
     MouseSensitivity = 0.1f;
 
     updateCameraVectors();
 }
 
-glm::mat4 Camera::GetViewMatrix()
+mat4 Camera::GetViewMatrix()
 {
-    return glm::lookAt(Position, Position + Front, Up);
+    return lookAt(Position, Position + Front, Up);
 }
 
 void Camera::ProcessKeyboard(Camera_Movement direction, float deltaTime)
@@ -51,13 +57,13 @@ void Camera::ProcessMouseMovement(float xoffset, float yoffset)
 
 void Camera::updateCameraVectors()
 {
-    glm::vec3 front;
+    vec3 front;
 
-    front.x = cos(glm::radians(Pitch)) * sin(glm::radians(Yaw));
-    front.y = sin(glm::radians(Pitch));
-    front.z = cos(glm::radians(Pitch)) * cos(glm::radians(Yaw));
+    front.x = cos(radians(Pitch)) * sin(radians(Yaw));
+    front.y = sin(radians(Pitch));
+    front.z = cos(radians(Pitch)) * cos(radians(Yaw));
 
-    Front = glm::normalize(front);
-    Right = glm::normalize(glm::cross(Front, WorldUp));
-    Up = glm::normalize(glm::cross(Right, Front));
+    Front =normalize(front);
+    Right =normalize(cross(Front, WorldUp));
+    Up =normalize(cross(Right, Front));
 }

@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <glm/glm.hpp>
+#include "model.h"
+
 
 using namespace glm;
 using namespace std;
@@ -20,6 +22,7 @@ class ObjectLoader
     public:
         ObjectLoader(const string& path);
         const vector<ObjectData>& getObjects() const { return objects; }
+        vector<Model*> CreateModels();
 
     private:
         vector<ObjectData> objects;

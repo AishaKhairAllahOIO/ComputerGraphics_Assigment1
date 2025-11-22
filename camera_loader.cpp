@@ -14,10 +14,10 @@ CameraLoader::CameraLoader(const string& path)
 
 void CameraLoader::parse(const string& path)
 {
-    FILE* file=fopen(path.c_str(),"rb");
-    if(!file)
+    FILE* file=nullptr;
+    if (fopen_s(&file,path.c_str(),"rb")!=0)
     {
-        printf("Error: Cannot open camera file: %s\n",path.c_str());
+        printf("Error: Cannot open camera.json\n",path.c_str());
         return;
     }
 

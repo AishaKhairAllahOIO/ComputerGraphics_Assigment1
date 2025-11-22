@@ -1,7 +1,9 @@
 #include "object_loader.h"
+#include "shapes_factory.h"      
 #include <rapidjson/document.h>
 #include <rapidjson/filereadstream.h>
 #include <cstdio>
+#include <iostream>
 
 using namespace glm;
 using namespace std;
@@ -15,12 +17,13 @@ ObjectLoader::ObjectLoader(const string& path)
 void ObjectLoader::parse(const string& path)
 {
 
-    FILE* file=fopen(path.c_str(),"rb");
-    if (!file)
+    FILE* file=nullptr;
+    if (fopen_s(&file,path.c_str(),"rb")!=0)
     {
-        printf("Error: Cannot open objects.json\n");
+        printf("Error: Cannot open objects.json\n",path.c_str());
         return;
     }
+
 
     char buffer[65536];
     FileReadStream is(file,buffer,sizeof(buffer));
@@ -70,4 +73,24 @@ void ObjectLoader::parse(const string& path)
 
         objects.push_back(objectDate);
     }
+
+}
+
+vector<Model*> ObjectLoader::CreateModels()
+{
+    vector<Model*> models;
+
+    for(auto& obj:objects)
+    {
+        Transform transform;
+        transform.position=obj.position;
+        transform.rotation=obj.rotation;
+        transform.scale=obj.scale;
+        vector<vec3> faceColors;
+        faceColors.resize(8,obj.color);
+       
+        Model* model=ShapesFactory::Create(obj.type,transform,faceColors);
+        if (model) models.push_back(model);
+    }
+    return models;
 }

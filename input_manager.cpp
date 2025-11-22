@@ -2,7 +2,7 @@
 #include "camera.h"
 #include <GLFW/glfw3.h>
 
-extern Camera camera;
+Camera* camera = nullptr;
 
 void InputManager::MouseCallback(GLFWwindow* window, double xpos, double ypos)
 {
@@ -15,7 +15,7 @@ void InputManager::MouseCallback(GLFWwindow* window, double xpos, double ypos)
         lastX = (float)xpos;
         lastY = (float)ypos;
         firstMouse = false;
-        return;  // مهم لمنع القفزة
+        return;  
     }
 
     float xoffset = (float)xpos - lastX;
@@ -24,25 +24,26 @@ void InputManager::MouseCallback(GLFWwindow* window, double xpos, double ypos)
     lastX = (float)xpos;
     lastY = (float)ypos;
 
-    camera.ProcessMouseMovement(xoffset, yoffset);
+    if (camera) camera->ProcessMouseMovement(xoffset, yoffset);
 }
 
 void InputManager::ProcessInput(GLFWwindow* window, float deltaTime)
 {
+    if (!camera) return;
     float speed = deltaTime;
 
-    if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-        speed *= 3.0f; 
+    if(glfwGetKey(window,GLFW_KEY_ESCAPE)==GLFW_PRESS)
+        glfwSetWindowShouldClose(window,true);
 
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        camera.ProcessKeyboard(FORWARD, speed);
+    if(glfwGetKey(window,GLFW_KEY_W)==GLFW_PRESS)
+        camera->ProcessKeyboard(FORWARD, speed);
 
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        camera.ProcessKeyboard(BACKWARD, speed);
+    if(glfwGetKey(window,GLFW_KEY_S)==GLFW_PRESS)
+        camera->ProcessKeyboard(BACKWARD, speed);
 
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        camera.ProcessKeyboard(LEFT, speed);
+    if(glfwGetKey(window,GLFW_KEY_A)==GLFW_PRESS)
+        camera->ProcessKeyboard(LEFT,speed);
 
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        camera.ProcessKeyboard(RIGHT, speed);
+    if(glfwGetKey(window,GLFW_KEY_D)==GLFW_PRESS)
+        camera->ProcessKeyboard(RIGHT,speed);
 }
